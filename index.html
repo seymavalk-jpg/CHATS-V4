@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XIDN</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel Decorative untuk tipografi gothic horor -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Dasar & Nonaktifkan Interaksi */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            pointer-events: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #030000;
+            color: #e5e5e5;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* Latar Belakang Kabut Merah Gelap Berdenyut */
+        .abyss-bg {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #260000 0%, #090000 50%, #020000 100%);
+            animation: heartbeatAbyss 10s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+            z-index: 1;
+        }
+
+        @keyframes heartbeatAbyss {
+            0% {
+                transform: scale(1);
+                filter: brightness(0.15) contrast(1.2);
+            }
+            15% {
+                transform: scale(1.04);
+                filter: brightness(0.85) contrast(1.3);
+            }
+            25% {
+                transform: scale(1.01);
+                filter: brightness(0.6) contrast(1.25);
+            }
+            40% {
+                transform: scale(1.06);
+                filter: brightness(1.05) contrast(1.4);
+            }
+            65% {
+                transform: scale(1.08);
+                filter: brightness(1.2) contrast(1.5);
+            }
+            88% {
+                transform: scale(1.25);
+                filter: brightness(1.6) contrast(1.8);
+            }
+            96% {
+                transform: scale(1.45);
+                filter: brightness(2.5) contrast(2);
+            }
+            100% {
+                transform: scale(1.5);
+                filter: brightness(0);
+            }
+        }
+
+        /* Kabut Asap Merah Bergerak */
+        .crimson-fog {
+            position: fixed;
+            inset: -20%;
+            background: 
+                radial-gradient(ellipse at 30% 40%, rgba(153, 27, 27, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 60%, rgba(127, 29, 29, 0.25) 0%, transparent 60%);
+            filter: blur(35px);
+            animation: fogDrift 10s ease-in-out forwards;
+            z-index: 2;
+        }
+
+        @keyframes fogDrift {
+            0% { transform: translate(-4%, -2%) scale(0.95); opacity: 0; }
+            25% { opacity: 0.85; }
+            75% { transform: translate(4%, 3%) scale(1.1); opacity: 1; }
+            100% { transform: translate(0%, 0%) scale(1.3); opacity: 0.4; }
+        }
+
+        /* Efek Noise / Film Grain Horor Analog */
+        .film-grain {
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.09'/%3E%3C/svg%3E");
+            animation: grainShift 0.35s steps(2) infinite;
+            z-index: 15;
+        }
+
+        @keyframes grainShift {
+            0% { transform: translate(0, 0); }
+            25% { transform: translate(-2%, 2%); }
+            50% { transform: translate(2%, -2%); }
+            75% { transform: translate(-1%, -3%); }
+            100% { transform: translate(3%, 1%); }
+        }
+
+        /* Garis Scanline Halus */
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.42) 50%,
+                rgba(0, 0, 0, 0.42)
+            );
+            background-size: 100% 4px;
+            z-index: 16;
+        }
+
+        /* Vignette Bayangan Darah di Pinggiran Layar */
+        .vignette-shadow {
+            position: fixed;
+            inset: 0;
+            box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.98), inset 0 0 75px rgba(136, 8, 8, 0.45);
+            z-index: 17;
+        }
+
+        /* Canvas Partikel Bara Api */
+        #emberCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 4;
+        }
+
+        /* Kontainer Koreografi Utama (Zoom-in Sinematik) */
+        #stageContainer {
+            position: relative;
+            z-index: 10;
+            animation: cinematicZoom 10s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+        }
+
+        @keyframes cinematicZoom {
+            0% { transform: scale(0.88); opacity: 0; }
+            12% { transform: scale(0.95); opacity: 1; }
+            70% { transform: scale(1.03); opacity: 1; }
+            92% { transform: scale(1.22); opacity: 1; filter: blur(0px); }
+            100% { transform: scale(1.65); opacity: 0; filter: blur(10px); }
+        }
+
+        /* Fase 1 (Detik 0 - 3): Ritual Sigil & Mata Abyssal */
+        .sigil-wrapper {
+            opacity: 0;
+            transform: scale(0.75);
+            animation: sigilAppear 3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes sigilAppear {
+            0% { opacity: 0; transform: scale(0.75) rotate(-25deg); filter: blur(8px); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+        }
+
+        .sigil-ring-outer {
+            transform-origin: center;
+            animation: spinSlow 18s linear infinite;
+        }
+
+        .sigil-ring-inner {
+            transform-origin: center;
+            animation: spinReverse 12s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        /* Animasi Mata Iblis Terbuka Dramatis */
+        .abyss-eye-lid {
+            transform-origin: center;
+            animation: eyeOpenDramatic 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+            transform: scaleY(0.02);
+        }
+
+        @keyframes eyeOpenDramatic {
+            0% { transform: scaleY(0.02); opacity: 0.2; }
+            45% { transform: scaleY(0.35); opacity: 0.8; }
+            60% { transform: scaleY(0.15); opacity: 0.6; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        /* Fase 2 (Detik 3 - 7): Tipografi Utama XIDN & Efek Glitch */
+        .title-reveal {
+            opacity: 0;
+            transform: translateY(15px) scale(0.92);
+            filter: blur(10px);
+            animation: xidnEntrance 1.6s cubic-bezier(0.16, 1, 0.3, 1) 2.8s forwards;
+        }
+
+        @keyframes xidnEntrance {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .horror-title {
+            font-family: 'Cinzel Decorative', serif;
+            font-weight: 900;
+            color: #dc2626;
+            text-shadow: 
+                0 0 12px rgba(220, 38, 38, 0.9),
+                0 0 30px rgba(153, 27, 27, 0.8),
+                0 0 60px rgba(69, 10, 10, 0.95);
+            letter-spacing: 0.28em;
+            position: relative;
+            animation: titleTremble 0.25s infinite alternate;
+        }
+
+        @keyframes titleTremble {
+            0% { transform: translate(0, 0); }
+            50% { transform: translate(-0.8px, 0.6px); }
+            100% { transform: translate(0.8px, -0.6px); }
+        }
+
+        /* Distorsi Glitch Merah-Hitam */
+        .glitch-text::before,
+        .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        .glitch-text::before {
+            left: 3px;
+            text-shadow: -3px 0 #ff002b;
+            animation: glitchClip1 2.2s infinite linear alternate-reverse;
+        }
+
+        .glitch-text::after {
+            left: -3px;
+            text-shadow: 3px 0 #450a0a, -2px 2px #ef4444;
+            animation: glitchClip2 1.7s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitchClip1 {
+            0% { clip-path: inset(15% 0 70% 0); transform: skew(1deg); }
+            10% { clip-path: inset(65% 0 12% 0); transform: skew(-1.5deg); }
+            20% { clip-path: inset(0 0 100% 0); }
+            75% { clip-path: inset(0 0 100% 0); }
+            82% { clip-path: inset(40% 0 42% 0); transform: skew(2deg); }
+            90% { clip-path: inset(10% 0 78% 0); transform: skew(-1deg); }
+            100% { clip-path: inset(0 0 100% 0); }
+        }
+
+        @keyframes glitchClip2 {
+            0% { clip-path: inset(55% 0 25% 0); transform: skew(-1deg); }
+            12% { clip-path: inset(8% 0 80% 0); transform: skew(1.5deg); }
+            22% { clip-path: inset(0 0 100% 0); }
+            68% { clip-path: inset(0 0 100% 0); }
+            76% { clip-path: inset(72% 0 10% 0); transform: skew(-2deg); }
+            85% { clip-path: inset(25% 0 58% 0); transform: skew(1deg); }
+            100% { clip-path: inset(0 0 100% 0); }
+        }
+
+        /* Tetesan Darah Tipis di Bawah Teks XIDN */
+        .blood-drip-line {
+            width: 2px;
+            background: linear-gradient(to bottom, #dc2626, #7f1d1d, transparent);
+            border-radius: 0 0 50% 50%;
+            height: 0;
+            opacity: 0;
+        }
+
+        .drip-1 { animation: dripDown 4.5s ease-in 3.8s forwards; }
+        .drip-2 { animation: dripDownLong 5s ease-in 4.1s forwards; }
+        .drip-3 { animation: dripDown 4.2s ease-in 4.4s forwards; }
+
+        @keyframes dripDown {
+            0% { height: 0; opacity: 0.9; }
+            100% { height: 28px; opacity: 0.3; }
+        }
+
+        @keyframes dripDownLong {
+            0% { height: 0; opacity: 1; }
+            100% { height: 44px; opacity: 0.4; }
+        }
+
+        /* Sub-teks Atmosferik 'CHATS' */
+        .welcome-subtitle {
+            font-family: 'Cinzel Decorative', serif;
+            opacity: 0;
+            letter-spacing: 0.75em;
+            animation: welcomeFade 2.5s ease-out 4.3s forwards;
+        }
+
+        @keyframes welcomeFade {
+            0% { opacity: 0; letter-spacing: 1.1em; filter: blur(6px); }
+            100% { opacity: 0.88; letter-spacing: 0.65em; filter: blur(0); }
+        }
+
+        /* Fase 3 (Detik 7 - 9.5): Micro Screen Shake Intensif */
+        .micro-shake-active {
+            animation: microShake 0.12s infinite;
+        }
+
+        @keyframes microShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-2.5px, 1.5px) rotate(-0.3deg); }
+            50% { transform: translate(2.5px, -2px) rotate(0.3deg); }
+            75% { transform: translate(-1.5px, -1.5px) rotate(-0.2deg); }
+            100% { transform: translate(2px, 2px) rotate(0.2deg); }
+        }
+
+        /* Fase 4 (Detik 9.5 - 10): Crimson Flash & Blackout */
+        #crimsonFlashOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            opacity: 0;
+            background: #000000;
+        }
+
+        .flash-sequence {
+            animation: crimsonFlashEnd 0.65s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+        }
+
+        @keyframes crimsonFlashEnd {
+            0% { opacity: 0; background: #dc2626; }
+            25% { opacity: 1; background: #991b1b; }
+            45% { opacity: 0.85; background: #ff0022; }
+            70% { opacity: 1; background: #1a0000; }
+            100% { opacity: 1; background: #000000; }
+        }
+    </style>
+</head>
+<body class="relative flex items-center justify-center min-h-screen">
+
+    <!-- Lapisan Atmosfer Horor Merah-Hitam -->
+    <div class="abyss-bg"></div>
+    <div class="crimson-fog"></div>
+    <canvas id="emberCanvas"></canvas>
+    <div class="film-grain"></div>
+    <div class="scanlines"></div>
+    <div class="vignette-shadow"></div>
+
+    <!-- Konten Koreografi Animasi Utama -->
+    <main id="stageContainer" class="flex flex-col items-center justify-center text-center px-4 w-full max-w-4xl">
+        
+        <!-- Fase 1: Lingkaran Ritual Geometris Abstrak & Mata Abyssal -->
+        <div class="sigil-wrapper mb-6 sm:mb-8 relative flex items-center justify-center">
+            <svg id="ritualSvg" class="w-28 h-28 sm:w-36 sm:h-36 text-red-600/90 drop-shadow-[0_0_18px_rgba(220,38,38,0.75)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Lingkaran Luar Berputar -->
+                <g class="sigil-ring-outer">
+                    <circle cx="60" cy="60" r="55" stroke="#991b1b" stroke-width="1" stroke-dasharray="3 4" />
+                    <circle cx="60" cy="60" r="49" stroke="#dc2626" stroke-width="1.2" />
+                    <polygon points="60,8 105,86 15,86" stroke="#b91c1c" stroke-width="1" fill="rgba(127,29,29,0.06)" />
+                    <polygon points="60,112 105,34 15,34" stroke="#b91c1c" stroke-width="1" fill="rgba(127,29,29,0.06)" />
+                </g>
+
+                <!-- Lingkaran Dalam Berputar Berlawanan Arah -->
+                <g class="sigil-ring-inner">
+                    <circle cx="60" cy="60" r="34" stroke="#ef4444" stroke-width="0.9" stroke-dasharray="6 3" />
+                    <rect x="36" y="36" width="48" height="48" stroke="#991b1b" stroke-width="0.9" transform="rotate(45 60 60)" />
+                </g>
+
+                <!-- Simbol Mata Iblis / Abyssal di Tengah -->
+                <g class="abyss-eye-lid">
+                    <path d="M34 60 Q60 36 86 60 Q60 84 34 60 Z" fill="#140000" stroke="#ef4444" stroke-width="1.6" />
+                    <circle cx="60" cy="60" r="10" fill="#dc2626" />
+                    <ellipse cx="60" cy="60" rx="2.5" ry="8.5" fill="#000000" />
+                    <circle cx="57" cy="57" r="1.5" fill="#fca5a5" opacity="0.8" />
+                </g>
+            </svg>
+        </div>
+
+        <!-- Fase 2: Judul Utama 'XIDN' dengan Glitch & Tetesan Darah -->
+        <div class="title-reveal relative flex flex-col items-center">
+            <div class="relative inline-block">
+                <h1 class="horror-title glitch-text text-6xl sm:text-8xl md:text-9xl uppercase" data-text="XIDN">
+                    XIDN
+                </h1>
+                <!-- Tetesan Darah Tipis di Bawah Huruf -->
+                <div class="absolute left-0 right-0 -bottom-2 flex justify-around px-4">
+                    <span class="blood-drip-line drip-1"></span>
+                    <span class="blood-drip-line drip-2"></span>
+                    <span class="blood-drip-line drip-3"></span>
+                </div>
+            </div>
+
+            <!-- Sub-teks Atmosferik 'WELCOME' -->
+            <p class="welcome-subtitle mt-6 sm:mt-8 text-xs sm:text-base md:text-lg text-red-500/90 font-bold uppercase pl-[0.65em]">
+                CHATS
+            </p>
+        </div>
+
+    </main>
+
+    <!-- Fase 4: Overlay Kilatan Merah-Hitam Menuju xidn.html -->
+    <div id="crimsonFlashOverlay"></div>
+
+    <script>
+        /**
+         * 1. KUNCI TOTAL INTERAKSI PENGGUNA (NON-SKIPPABLE)
+         * Menonaktifkan klik, klik kanan, seleksi, scroll, sentuhan, dan pintasan keyboard.
+         */
+        const blockEvent = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        };
+
+        ['click', 'dblclick', 'contextmenu', 'mousedown', 'mouseup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'scroll', 'keydown', 'keyup', 'keypress'].forEach(evt => {
+            window.addEventListener(evt, blockEvent, { passive: false, capture: true });
+            document.addEventListener(evt, blockEvent, { passive: false, capture: true });
+        });
+
+        /**
+         * 2. SISTEM PARTIKEL BARA API MERAH & ABU GELAP (HTML5 CANVAS)
+         */
+        const canvas = document.getElementById('emberCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let intensityMultiplier = 1;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Ember {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 15;
+                this.size = Math.random() * 3.4 + 0.7;
+                this.baseSpeedY = -(Math.random() * 1.5 + 0.5);
+                this.speedX = (Math.random() - 0.5) * 0.9;
+                this.opacity = Math.random() * 0.85 + 0.15;
+                this.fadeSpeed = Math.random() * 0.0025 + 0.001;
+                const palette = ['#ef4444', '#dc2626', '#991b1b', '#ff1e1e', '#450a0a'];
+                this.color = palette[Math.floor(Math.random() * palette.length)];
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.wobble += 0.035 * intensityMultiplier;
+                this.y += this.baseSpeedY * intensityMultiplier;
+                this.x += (this.speedX + Math.sin(this.wobble) * 0.45) * intensityMultiplier;
+                this.opacity -= this.fadeSpeed;
+
+                if (this.y < -15 || this.opacity <= 0) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.opacity);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = 12 * intensityMultiplier;
+                ctx.shadowColor = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles(count) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Ember());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        const initialCount = Math.min(100, Math.floor((canvas.width * canvas.height) / 13000));
+        initParticles(initialCount);
+        animateParticles();
+
+        /**
+         * 3. KOREOGRAFI WAKTU TEPAT 10 DETIK (10000ms) -> REDIRECT KE XIDN.HTML
+         */
+        const outerRing = document.querySelector('.sigil-ring-outer');
+        const innerRing = document.querySelector('.sigil-ring-inner');
+        const flashOverlay = document.getElementById('crimsonFlashOverlay');
+
+        // Detik 7.0 (7000ms): Intensitas meningkat — putaran sigil dipercepat, bara api memadat, micro screen-shake aktif
+        setTimeout(() => {
+            intensityMultiplier = 2.6;
+            initParticles(75); // Tambahkan kepadatan bara api
+            document.body.classList.add('micro-shake-active');
+            if (outerRing) outerRing.style.animationDuration = '3.5s';
+            if (innerRing) innerRing.style.animationDuration = '2.2s';
+        }, 7000);
+
+        // Detik 9.4 (9400ms): Kilatan cahaya merah-hitam tajam (crimson flash) & blackout
+        setTimeout(() => {
+            flashOverlay.classList.add('flash-sequence');
+        }, 9400);
+
+        // Detik 10.0 (10000ms): Redirect otomatis menuju welcome2.html
+        setTimeout(() => {
+            window.location.href = 'xidn.html';
+        }, 10000);
+    </script>
+</body>
+</html>
